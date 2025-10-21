@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tugas Matdas</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #e78d99;
+            font-family: 'Lucida Sans';
+        }
+        canvas {
+            border: 2px solid #000000;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(202, 150, 150, 0.1);
+        }
+        h2 {
+            color: #000000;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Animasi Kurva: f(x) = -x² + 4</h2>
+    <canvas id="parabolaCanvas" width="500" height="500"></canvas>
+
+    <script>
+        
+        const canvas = document.getElementById('parabolaCanvas');
+        const ctx = canvas.getContext('2d');
+        const WIDTH = canvas.width;
+        const HEIGHT = canvas.height;
+        
+        const X_MIN = -3;
+        const X_MAX = 3;
+        const Y_MIN = -5;
+        const Y_MAX = 5;
+        const MARGIN = 50; 
+        
+        function toPixel(x, y) {
+            const px = MARGIN + (x - X_MIN) * (WIDTH - 2 * MARGIN) / (X_MAX - X_MIN);
+            const py = HEIGHT - MARGIN - (y - Y_MIN) * (HEIGHT - 2 * MARGIN) / (Y_MAX - Y_MIN);
+            return { px, py };
+        }
+
+        function f(x) {
+            return -x * x + 4;
+        }
+
+        function drawAxes() {
+            ctx.strokeStyle = '#999';
+            ctx.lineWidth = 1;
+            const origin = toPixel(0, 0);
+
+            ctx.beginPath();
+            ctx.moveTo(MARGIN, origin.py);
+            ctx.lineTo(WIDTH - MARGIN, origin.py);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(origin.px, MARGIN);
+            ctx.lineTo(origin.px, HEIGHT - MARGIN);
+            ctx.stroke();
+
+            ctx.fillStyle = '#333';
+            ctx.font = '12px Arial';
+            ctx.fillText('x', WIDTH - MARGIN + 10, origin.py + 5);
+            ctx.fillText('f(x)', origin.px - 20, MARGIN - 10);
+            ctx.fillText('0', origin.px - 10, origin.py + 15);
+        }
+
+        function drawCurve() {
+            ctx.strokeStyle = '#007BFF';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+
+            for (let x = X_MIN; x <= X_MAX; x += 0.01) {
+                const y = f(x);
+                const { px, py } = toPixel(x, y);
+                if (x === X_MIN) {
+                    ctx.moveTo(px, py);
+                } else {
+                    ctx.lineTo(px, py);
+                }
+            }
+
+            ctx.stroke();
+        }
+
+        let time = 0;
+        
+        function animate() {
+            ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
+            drawAxes();
+            drawCurve();
+
+            const range = X_MAX - X_MIN;
+            const x_anim = X_MIN + (range / 2) + Math.sin(time / 100) * (range / 2);
+            const y_anim = f(x_anim);
+            const { px, py } = toPixel(x_anim, y_anim);
+
+            ctx.fillStyle = '#FF4500';
+            ctx.beginPath();
+            ctx.arc(px, py, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#333';
+            ctx.font = '14px Arial';
+            const coordText = `(${x_anim.toFixed(2)}, ${y_anim.toFixed(2)})`;
+            ctx.fillText(coordText, px + 10, py - 10);
+
+            time++;
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
